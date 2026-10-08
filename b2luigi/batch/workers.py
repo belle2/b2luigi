@@ -66,6 +66,28 @@ class SendJobWorker(luigi.worker.Worker):
 
         return BatchSystems(batch_system_setting)
 
+    def _get_work(self):
+        """
+        Ask the scheduler for work, but keep luigi's execution summary history small.
+
+        luigi stores the list of all running tasks of every ``get_work`` response in
+        ``_get_work_response_history`` for the whole run. With many workers this list holds
+        thousands of entries per call and the history grows by several GB over a large workflow.
+        The execution summary only reads the entries of tasks run by *other* workers, so the
+        entries of this worker are dropped from the stored history.
+        """
+        get_work_response = super()._get_work()
+
+        if self._get_work_response_history:
+            last_response = self._get_work_response_history[-1]
+            last_response["running_tasks"] = [
+                running_task
+                for running_task in last_response["running_tasks"]
+                if running_task.get("worker") != self._id
+            ]
+
+        return get_work_response
+
     def _create_task_process(self, task):
         """
         Creates and returns a process instance for the given task based on the detected batch system.
