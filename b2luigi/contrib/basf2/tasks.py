@@ -299,7 +299,7 @@ class Basf2nTupleMergeTask(MergerTask):
             new_cmd_name = "analysis-fei-mergefiles"
             if shutil.which(new_cmd_name):
                 # analysis-fei-mergefiles has started using options "-o" and "-i" for the
-                # name of the output file and the list of input files, respectively. 
+                # name of the output file and the list of input files, respectively.
                 try:
                     args = [new_cmd_name, "-o", self.get_output_file_name(key), "-i"] + file_list
                     subprocess.check_call(args)
