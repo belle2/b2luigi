@@ -303,7 +303,7 @@ class Basf2nTupleMergeTask(MergerTask):
                 try:
                     args = [new_cmd_name, "-o", self.get_output_file_name(key), "-i"] + file_list
                     subprocess.check_call(args)
-                except CalledProcessError:
+                except subprocess.CalledProcessError:
                     args = [new_cmd_name, self.get_output_file_name(key)] + file_list
                     subprocess.check_call(args)
             else:
