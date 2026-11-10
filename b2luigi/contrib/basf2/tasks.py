@@ -274,13 +274,38 @@ class Basf2FileMergeTask(MergerTask):
 
 
 class Basf2nTupleMergeTask(MergerTask):
-    @property
-    def cmd(self):
-        "Command to use to merge basf2 tuple files."
-        # ``fei_merge_files`` has been renamed to ``analysis-fei-mergefiles``, use
-        # the newer command if it exists in the release.
-        new_cmd_name = "analysis-fei-mergefiles"
-        old_cmd_name = "fei_merge_files"
-        if shutil.which(new_cmd_name):
-            return [new_cmd_name]
-        return [old_cmd_name]
+    def _process(self):
+        """
+        Processes input files and generates output files by executing a command.
+
+        1. Creates necessary output directories using :meth:`create_output_dirs <b2luigi.core.utils.create_output_dirs>`.
+        2. Iterates over the input file names grouped by keys.
+        3. Processing for only the keys specified in ``self.keys``.
+        4. Constructs a command by appending the output file name and input file list to ``self.cmd``.
+        5. Executes the constructed command using ``subprocess.check_call``.
+        """
+        create_output_dirs(self)
+
+        for key in self.input_keys:
+            if not isinstance(self.input(), dict):
+                file_list = self.get_input_file_names(key)
+            else:
+                raise ValueError(
+                    f"Input is of type {type(self.input())}. "
+                    + "The behaviour of a merger Task with a dict input is not well defined. "
+                )
+            # ``fei_merge_files`` has been renamed to ``analysis-fei-mergefiles``, use
+            # the newer command if it exists in the release.
+            new_cmd_name = "analysis-fei-mergefiles"
+            if shutil.which(new_cmd_name):
+                # analysis-fei-mergefiles has started using options "-o" and "-i" for the
+                # name of the output file and the list of input files, respectively. 
+                try:
+                    args = [new_cmd_name, "-o", self.get_output_file_name(key), "-i"] + file_list
+                    subprocess.check_call(args)
+                except:
+                    args = [new_cmd_name, self.get_output_file_name(key)] + file_list
+                    subprocess.check_call(args)
+            else:
+                args = ["fei_merge_files", self.get_output_file_name(key)] + file_list
+                subprocess.check_call(args)
