@@ -131,6 +131,12 @@ def process(
     # (e.g. python tasks.py --batch-runner --task-id X).
     cli_args = get_cli_arguments(ignore_additional_command_line_args=ignore_additional_command_line_args)
 
+    # Forward a central scheduler given on the command line to luigi.build (see runner.run_luigi).
+    if cli_args.scheduler_host:
+        kwargs["scheduler_host"] = cli_args.scheduler_host
+    if cli_args.scheduler_port:
+        kwargs["scheduler_port"] = cli_args.scheduler_port
+
     if show_output or cli_args.show_output:
         runner.show_all_outputs(task_list)
     elif dry_run or cli_args.dry_run:
