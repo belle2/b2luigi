@@ -483,6 +483,25 @@ def run_with_tui(task_list: list, kwargs: dict, batch=False):
         os._exit(0)
 
 
+# Options of luigi's [core] section that select a central scheduler: the ``default-scheduler-*``
+# config paths and the parameter names of ``luigi.interface.core``. luigi's config parser
+# matches both the dash and the underscore spelling of each.
+_CENTRAL_SCHEDULER_CONFIG_OPTIONS = (
+    "default-scheduler-host",
+    "default-scheduler-port",
+    "default-scheduler-url",
+    "scheduler-host",
+    "scheduler-port",
+    "scheduler-url",
+)
+
+
+def _central_scheduler_configured() -> bool:
+    """Whether the ``[core]`` section of the luigi configuration sets a central scheduler."""
+    config = luigi.configuration.get_config()
+    return any(config.has_option("core", option) for option in _CENTRAL_SCHEDULER_CONFIG_OPTIONS)
+
+
 def run_luigi(task_list: list, kwargs: dict, worker_scheduler_factory=None):
     """
     Executes Luigi tasks with the specified configuration.
@@ -498,6 +517,10 @@ def run_luigi(task_list: list, kwargs: dict, worker_scheduler_factory=None):
     :type kwargs: dict
     :returns: ``True`` if all tasks completed successfully, ``False`` otherwise.
     :rtype: bool
+
+    A central scheduler is used if ``scheduler_host`` or ``scheduler_port`` is given,
+    or if the ``[core]`` section of the luigi configuration sets one
+    (see :func:`_central_scheduler_configured`). Otherwise a local scheduler is used.
     """
     scheduler_host = kwargs.pop("scheduler_host", None)
     scheduler_port = kwargs.pop("scheduler_port", None)
@@ -507,7 +530,7 @@ def run_luigi(task_list: list, kwargs: dict, worker_scheduler_factory=None):
             kwargs["scheduler_host"] = scheduler_host
         if scheduler_port:
             kwargs["scheduler_port"] = scheduler_port
-    else:
+    elif not _central_scheduler_configured():
         kwargs["local_scheduler"] = True
 
     kwargs["worker_scheduler_factory"] = worker_scheduler_factory or SendJobWorkerSchedulerFactory()
