@@ -203,8 +203,9 @@ class MergerTask(Basf2Task):
             conditions.
 
         Filtering Conditions:
-            - If the task has a ``keys`` attribute, only keys present in ``self.keys``
+            - If ``keys`` is non-empty, only keys present in ``self.keys``
               are processed.
+            - If ``keys`` is empty, all keys are processed.
         """
         for key in self.input_keys:
             yield self.add_to_output(key)
