@@ -126,6 +126,8 @@ def run_task(
         target=task_class.__name__,
     )
     param_dicts = [{k: v for k, v in pd.items() if k in accepted} for pd in param_dicts]
+    # Dropping undeclared keys can leave identical combinations behind; keep one per task_id.
+    param_dicts = list({task_class(**pd).task_id: pd for pd in param_dicts}.values())
 
     if len(param_dicts) == 1:
         task_instance = task_class(**param_dicts[0])

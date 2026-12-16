@@ -202,6 +202,17 @@ class TestParameterGeneratorIntegration(CLITestCase):
         combined = stdout + stderr
         self.assertNotIn("SimpleTaskWrapper", combined)
 
+    def test_undeclared_generator_collapses_to_single_task(self) -> None:
+        """Regression #161: a generator over a parameter the task does not declare must not duplicate the task."""
+        self._write_parameters(
+            "from b2luigi import ParameterGenerator\n" "config = {'value': 42, 'other': ParameterGenerator([1, 2])}\n"
+        )
+        returncode, stdout, stderr = self._run_cli("run", ["SimpleTask", "--dry"])
+        self.assertIn(returncode, (0, 256), stderr)
+        combined = stdout + stderr
+        self.assertNotIn("SimpleTaskWrapper", combined)
+        self.assertIn("value=42", combined)
+
     def test_zipped_parameter_generator_dry_run(self) -> None:
         """ZippedParameterGenerator with 2 pairs → dry-run succeeds (2 tasks)."""
         self._write_parameters(
