@@ -1,5 +1,5 @@
 import b2luigi as luigi
-from b2luigi.contrib.basf2 import Basf2PathTask, Basf2nTupleMergeTask
+from b2luigi.contrib.basf2 import Basf2PathTask, Basf2FEIMergeTask
 
 from enum import Enum
 
@@ -114,7 +114,7 @@ class AnalysisTask(Basf2PathTask):
         yield self.add_to_output("B_n_tuple.root")
 
 
-class AggregatorTask(Basf2nTupleMergeTask):
+class AggregatorTask(Basf2FEIMergeTask):
     n_events = luigi.IntParameter()
 
     def requires(self):

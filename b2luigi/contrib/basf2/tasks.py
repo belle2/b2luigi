@@ -2,6 +2,7 @@ import inspect
 import os
 import shutil
 import subprocess
+import warnings
 
 import b2luigi
 from b2luigi.contrib.basf2.targets import ROOTLocalTarget
@@ -272,7 +273,12 @@ class Basf2FileMergeTask(MergerTask):
     cmd = ["b2file-merge", "-f"]
 
 
-class Basf2nTupleMergeTask(MergerTask):
+class Basf2FEIMergeTask(MergerTask):
+    """
+    :obj:`Basf2FEIMergeTask` is a subclass of :obj:`MergerTask` that represents a task for merging ``basf2``
+    ntuple files using the ``analysis-fei-mergefiles`` command-line tool.
+    """
+
     def _process(self):
         """
         Processes input files and generates output files by executing a command.
@@ -308,3 +314,17 @@ class Basf2nTupleMergeTask(MergerTask):
             else:
                 args = ["fei_merge_files", self.get_output_file_name(key)] + file_list
                 subprocess.check_call(args)
+
+
+class Basf2nTupleMergeTask(Basf2FEIMergeTask):
+    """
+    Deprecated alias of :obj:`Basf2FEIMergeTask`.
+    """
+
+    def __init__(self, *args, **kwargs):
+        warnings.warn(
+            "Basf2nTupleMergeTask is deprecated, use Basf2FEIMergeTask instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        super().__init__(*args, **kwargs)
