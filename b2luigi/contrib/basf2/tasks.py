@@ -188,7 +188,7 @@ class MergerTask(Basf2Task):
         all_input_keys = flatten_to_dict_of_lists(self.input()).keys()
         for key in all_input_keys:
             # Filter out keys not in self.keys
-            if hasattr(self, "keys") and key not in self.keys:
+            if self.keys and key not in self.keys:
                 continue
 
             yield key
@@ -203,13 +203,11 @@ class MergerTask(Basf2Task):
             conditions.
 
         Filtering Conditions:
-            - If the task has a ``keys`` attribute, only keys present in ``self.keys``
+            - If ``keys`` is non-empty, only keys present in ``self.keys``
               are processed.
+            - If ``keys`` is empty, all keys are processed.
         """
         for key in self.input_keys:
-            if hasattr(self, "keys") and key not in self.keys:
-                continue
-
             yield self.add_to_output(key)
 
     @b2luigi.on_temporary_files
