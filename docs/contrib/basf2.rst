@@ -17,7 +17,7 @@ and a helper to record the ``basf2`` release a task was run with.
 
 .. code-block:: python
 
-    from b2luigi.contrib.basf2 import Basf2PathTask, Basf2nTupleMergeTask
+    from b2luigi.contrib.basf2 import Basf2PathTask
 
 For complete workflows, have a look at the :ref:`basf2-example-label` and the ``basf2`` part of the
 :ref:`starterkit_label`, starting with :ref:`sphx_glr_starterkit_Ex05_basf2_simulation.py`.

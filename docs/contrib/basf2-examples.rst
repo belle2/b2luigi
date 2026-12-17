@@ -91,7 +91,7 @@ nTuple Generation
 .. code-block:: python
 
     import b2luigi as luigi
-    from b2luigi.contrib.basf2 import Basf2PathTask, Basf2nTupleMergeTask
+    from b2luigi.contrib.basf2 import Basf2PathTask
 
     import basf2
 

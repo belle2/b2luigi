@@ -1,17 +1,17 @@
 import inspect
 import os
 import shutil
+import subprocess
+import warnings
 
 import b2luigi
 from b2luigi.contrib.basf2.targets import ROOTLocalTarget
 
-import subprocess
-
 from b2luigi.contrib.basf2.utils import get_basf2_git_hash
 from b2luigi.core.utils import (
     create_output_dirs,
-    get_serialized_parameters,
     flatten_to_dict_of_lists,
+    get_serialized_parameters,
 )
 
 
@@ -271,14 +271,57 @@ class Basf2FileMergeTask(MergerTask):
     cmd = ["b2file-merge", "-f"]
 
 
-class Basf2nTupleMergeTask(MergerTask):
-    @property
-    def cmd(self):
-        "Command to use to merge basf2 tuple files."
-        # ``fei_merge_files`` has been renamed to ``analysis-fei-mergefiles``, use
-        # the newer command if it exists in the release.
-        new_cmd_name = "analysis-fei-mergefiles"
-        old_cmd_name = "fei_merge_files"
-        if shutil.which(new_cmd_name):
-            return [new_cmd_name]
-        return [old_cmd_name]
+class Basf2FEIMergeTask(MergerTask):
+    """
+    :obj:`Basf2FEIMergeTask` is a subclass of :obj:`MergerTask` that represents a task for merging ``basf2``
+    ntuple files using the ``analysis-fei-mergefiles`` command-line tool.
+    """
+
+    def _process(self):
+        """
+        Processes input files and generates output files by executing a command.
+
+        1. Creates necessary output directories using :meth:`create_output_dirs <b2luigi.core.utils.create_output_dirs>`.
+        2. Iterates over the input file names grouped by keys.
+        3. Processing for only the keys specified in ``self.keys``.
+        4. Constructs a command by appending the output file name and input file list to ``self.cmd``.
+        5. Executes the constructed command using ``subprocess.check_call``.
+        """
+        create_output_dirs(self)
+
+        cmd_name = "analysis-fei-mergefiles"
+        cmd_path = shutil.which(cmd_name)
+        if not cmd_path:
+            raise RuntimeError(f"{cmd_name} not found in PATH. Is basf2 set up?")
+        # analysis-fei-mergefiles has started using options "-o" and "-i" for the
+        # name of the output file and the list of input files, respectively.
+        with open(cmd_path, "r") as cmd_file:
+            new_cmd = "argparse" in cmd_file.read()
+
+        for key in self.input_keys:
+            if not isinstance(self.input(), dict):
+                file_list = self.get_input_file_names(key)
+            else:
+                raise ValueError(
+                    f"Input is of type {type(self.input())}. "
+                    + "The behaviour of a merger Task with a dict input is not well defined. "
+                )
+            if new_cmd:
+                args = [cmd_name, "-o", self.get_output_file_name(key), "-i"] + file_list
+            else:
+                args = [cmd_name, self.get_output_file_name(key)] + file_list
+            subprocess.check_call(args)
+
+
+class Basf2nTupleMergeTask(Basf2FEIMergeTask):
+    """
+    Deprecated alias of :obj:`Basf2FEIMergeTask`.
+    """
+
+    def __init__(self, *args, **kwargs):
+        warnings.warn(
+            "Basf2nTupleMergeTask is deprecated, use Basf2FEIMergeTask instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        super().__init__(*args, **kwargs)
