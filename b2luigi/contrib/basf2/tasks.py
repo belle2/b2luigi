@@ -299,20 +299,14 @@ class Basf2FEIMergeTask(MergerTask):
                     f"Input is of type {type(self.input())}. "
                     + "The behaviour of a merger Task with a dict input is not well defined. "
                 )
-            # ``fei_merge_files`` has been renamed to ``analysis-fei-mergefiles``, use
-            # the newer command if it exists in the release.
-            new_cmd_name = "analysis-fei-mergefiles"
-            if shutil.which(new_cmd_name):
-                # analysis-fei-mergefiles has started using options "-o" and "-i" for the
-                # name of the output file and the list of input files, respectively.
-                try:
-                    args = [new_cmd_name, "-o", self.get_output_file_name(key), "-i"] + file_list
-                    subprocess.check_call(args)
-                except subprocess.CalledProcessError:
-                    args = [new_cmd_name, self.get_output_file_name(key)] + file_list
-                    subprocess.check_call(args)
-            else:
-                args = ["fei_merge_files", self.get_output_file_name(key)] + file_list
+            cmd_name = "analysis-fei-mergefiles"
+            # analysis-fei-mergefiles has started using options "-o" and "-i" for the
+            # name of the output file and the list of input files, respectively.
+            try:
+                args = [cmd_name, "-o", self.get_output_file_name(key), "-i"] + file_list
+                subprocess.check_call(args)
+            except subprocess.CalledProcessError:
+                args = [cmd_name, self.get_output_file_name(key)] + file_list
                 subprocess.check_call(args)
 
 
