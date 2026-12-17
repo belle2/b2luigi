@@ -43,7 +43,7 @@ markupsafe==3.0.3
 packaging==26.3
     # via sphinx
 parse==1.22.2
-pillow==12.3.0
+pillow==13.0.0
     # via sphinx-gallery
 pydata-sphinx-theme==0.20.0
     # via sphinx-book-theme
