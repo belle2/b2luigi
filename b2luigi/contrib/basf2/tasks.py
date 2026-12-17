@@ -291,6 +291,15 @@ class Basf2FEIMergeTask(MergerTask):
         """
         create_output_dirs(self)
 
+        cmd_name = "analysis-fei-mergefiles"
+        cmd_path = shutil.which(cmd_name)
+        if not cmd_path:
+            raise RuntimeError(f"{cmd_name} not found in PATH. Is basf2 set up?")
+        # analysis-fei-mergefiles has started using options "-o" and "-i" for the
+        # name of the output file and the list of input files, respectively.
+        with open(cmd_path, 'r') as cmd_file:
+            new_cmd = 'argparse' in cmd_file.read():
+
         for key in self.input_keys:
             if not isinstance(self.input(), dict):
                 file_list = self.get_input_file_names(key)
@@ -299,15 +308,11 @@ class Basf2FEIMergeTask(MergerTask):
                     f"Input is of type {type(self.input())}. "
                     + "The behaviour of a merger Task with a dict input is not well defined. "
                 )
-            cmd_name = "analysis-fei-mergefiles"
-            # analysis-fei-mergefiles has started using options "-o" and "-i" for the
-            # name of the output file and the list of input files, respectively.
-            try:
+            if new_cmd:
                 args = [cmd_name, "-o", self.get_output_file_name(key), "-i"] + file_list
-                subprocess.check_call(args)
-            except subprocess.CalledProcessError:
+            else:
                 args = [cmd_name, self.get_output_file_name(key)] + file_list
-                subprocess.check_call(args)
+            subprocess.check_call(args)
 
 
 class Basf2nTupleMergeTask(Basf2FEIMergeTask):
