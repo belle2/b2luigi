@@ -298,7 +298,7 @@ class Basf2FEIMergeTask(MergerTask):
         # analysis-fei-mergefiles has started using options "-o" and "-i" for the
         # name of the output file and the list of input files, respectively.
         with open(cmd_path, 'r') as cmd_file:
-            new_cmd = 'argparse' in cmd_file.read():
+            new_cmd = 'argparse' in cmd_file.read()
 
         for key in self.input_keys:
             if not isinstance(self.input(), dict):
